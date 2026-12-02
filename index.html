@@ -113,14 +113,14 @@ function addLeave(){
   if(to<from){alert('تاريخ النهاية لازم يكون نفس تاريخ البداية أو بعده');return;}
   var days=parseFloat(document.getElementById('leaveDays').value);
   if(!code||isNaN(days)||days<=0){alert('اكتب الكود وعدد أيام صحيح');return;}
-  if(Math.abs(days*2-Math.round(days*2))>0.0000001){alert('عدد الأيام لازم يكون بنصف يوم: 0.5 أو 1 أو 1.5 وهكذا');return;}
+  if(Math.abs(days*4-Math.round(days*4))>0.0000001){alert('عدد الأيام يجب أن يكون بمضاعفات ربع يوم: 0.25 أو 0.5 أو 0.75 أو 1');return;}
   var emp=null;
   for(var i=0;i<employees.length;i++){if(String(employees[i].code)===String(code)){emp=employees[i];break;}}
   if(!emp){alert('غير موجود');return;}
   if(hasLeaveOverlap(emp,from,to)){alert('⚠️ يوجد خصم إجازة مسجل بالفعل لهذا الموظف في يوم أو أكثر من الفترة المحددة. لم يتم خصم أي أيام.');return;}
   emp.balance-=days;if(emp.balance<0){emp.balance=0;}var reasonText='اجازة من '+from+' إلى '+to+' - '+days+' يوم';recordMovement(emp,-days,'إجازة مستخدمة',reasonText,from);var lastMove=emp.history[emp.history.length-1];lastMove.from=from;lastMove.to=to;
   saveToGitHub();
-  document.getElementById('leaveResult').innerHTML='<div style="background:#065f46;padding:8px;border-radius:8px">✅ خصم '+days+' يوم من '+from+' إلى '+to+' - الجديد '+emp.balance.toFixed(1)+'</div>';
+  document.getElementById('leaveResult').innerHTML='<div style="background:#065f46;padding:8px;border-radius:8px">✅ خصم '+days+' يوم من '+from+' إلى '+to+' - الجديد '+formatBalance(emp.balance)+'</div>';
   renderAdmin();
 }
 function searchByCode(){
@@ -146,7 +146,7 @@ function searchByCode(){
       }
     }
   }
-  var ledgerHtml='<div style="background:#0f172a;padding:10px;border-radius:9px;margin-top:10px;text-align:right"><b>📒 سجل حركة الإجازات بالكامل</b>';if(emp.history&&emp.history.length){var ordered=emp.history.slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});ledgerHtml+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:8px"><tr style="color:#a7f3d0"><th>التاريخ</th><th>الحركة</th><th>الأيام</th><th>الرصيد بعدها</th><th>البيان</th></tr>';for(var z=0;z<ordered.length;z++){var mv=ordered[z];var mvType=mv.type||(Number(mv.amount)<0?'خصم إجازة':'إضافة/تعديل');var mvAmount=Number(mv.amount)||0;var mvDate=mv.from&&mv.to?mv.from+' إلى '+mv.to:(mv.date||'—');var mvDays=(mvAmount>0?'+':'')+mvAmount.toFixed(1);var mvBalance=mv.balanceAfter==null?'غير مسجل':Number(mv.balanceAfter).toFixed(1);ledgerHtml+='<tr style="border-top:1px solid #334155"><td>'+mvDate+'</td><td>'+mvType+'</td><td>'+mvDays+'</td><td>'+mvBalance+'</td><td>'+String(mv.reason||'').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</td></tr>';}ledgerHtml+='</table></div>';}else{ledgerHtml+='<div style="font-size:12px;margin-top:6px">لا توجد حركات مسجلة حتى الآن. الرصيد الحالي قد يكون رصيدًا افتتاحيًا.</div>';}ledgerHtml+='</div>';var takenText='';if(takenThisYear>0){
+  var ledgerHtml='<div style="background:#0f172a;padding:10px;border-radius:9px;margin-top:10px;text-align:right"><b>📒 سجل حركة الإجازات بالكامل</b>';if(emp.history&&emp.history.length){var ordered=emp.history.slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});ledgerHtml+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:8px"><tr style="color:#a7f3d0"><th>التاريخ</th><th>الحركة</th><th>الأيام</th><th>الرصيد بعدها</th><th>البيان</th></tr>';for(var z=0;z<ordered.length;z++){var mv=ordered[z];var mvType=mv.type||(Number(mv.amount)<0?'خصم إجازة':'إضافة/تعديل');var mvAmount=Number(mv.amount)||0;var mvDate=mv.from&&mv.to?mv.from+' إلى '+mv.to:(mv.date||'—');var mvDays=(mvAmount>0?'+':'')+mvAmount.toFixed(2);var mvBalance=mv.balanceAfter==null?'غير مسجل':Number(mv.balanceAfter).toFixed(2);ledgerHtml+='<tr style="border-top:1px solid #334155"><td>'+mvDate+'</td><td>'+mvType+'</td><td>'+mvDays+'</td><td>'+mvBalance+'</td><td>'+String(mv.reason||'').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</td></tr>';}ledgerHtml+='</table></div>';}else{ledgerHtml+='<div style="font-size:12px;margin-top:6px">لا توجد حركات مسجلة حتى الآن. الرصيد الحالي قد يكون رصيدًا افتتاحيًا.</div>';}ledgerHtml+='</div>';var takenText='';if(takenThisYear>0){
     takenText='<div style="background:#7c2d12;padding:8px;border-radius:8px;margin-top:8px;border:1px solid #f59e0b;text-align:right">📊 <b>أخدت السنة دي '+currentYear+' : '+takenThisYear+' يوم</b></div>';
   } else {
     takenText='<div style="background:#1e3a5f;padding:8px;border-radius:8px;margin-top:8px">📊 <b>مأخدتش اجازات السنة دي '+currentYear+' - 0 يوم</b></div>';
@@ -154,17 +154,18 @@ function searchByCode(){
   document.getElementById('adjCode').value=String(emp.code);
   document.getElementById('leaveCode').value=String(emp.code);
   var displayName=String(emp.name||'').replace(/[&<>\"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch];});
-  document.getElementById('empResult').innerHTML='<div style="background:#065f46;padding:14px;border-radius:12px;text-align:center"><b>كود: '+emp.code+' - '+displayName+' - '+emp.type+'</b><div style="font-size:52px;font-weight:900">'+emp.balance.toFixed(1)+'</div><div>يوم رصيد متبقي</div><div class="tenure-box"><div>👤 '+displayName+'</div><div>🏢 '+emp.dept+'</div><div>'+tenure.text+'</div><div style="color:#10b981;font-weight:bold;margin-top:6px">'+tenure.remaining+'</div>'+takenText+ledgerHtml+'</div></div>';
+  document.getElementById('empResult').innerHTML='<div style="background:#065f46;padding:14px;border-radius:12px;text-align:center"><b>كود: '+emp.code+' - '+displayName+' - '+emp.type+'</b><div style="font-size:52px;font-weight:900">'+formatBalance(emp.balance)+'</div><div>يوم رصيد متبقي</div><div class="tenure-box"><div>👤 '+displayName+'</div><div>🏢 '+emp.dept+'</div><div>'+tenure.text+'</div><div style="color:#10b981;font-weight:bold;margin-top:6px">'+tenure.remaining+'</div>'+takenText+ledgerHtml+'</div></div>';
 }
-function renderAdmin(){if(!hasData){document.getElementById('adminList').innerHTML='فاضي';return;}var q=(document.getElementById('adminSearch').value||'').toLowerCase();var filtered=[];for(var i=0;i<employees.length;i++){var e=employees[i];if(!q||String(e.code).indexOf(q)>=0||e.name.toLowerCase().indexOf(q)>=0){filtered.push(e);}}var html='<table style="width:100%;background:#0f172a"><tr><th>كود</th><th>اسم</th><th>رصيد</th></tr>';for(var j=0;j<filtered.length&&j<300;j++){var emp=filtered[j];html+='<tr><td>'+emp.code+'</td><td>'+emp.name.slice(0,18)+'</td><td>'+Number(emp.balance||0).toFixed(1)+'</td><td><button class="btn-orange" style="width:auto;padding:5px 8px" onclick="showEmployeeMovements(\''+String(emp.code)+'\')">مراجعة الحركات</button></td></tr>';}html+='</table><div id="movementManager"></div>';document.getElementById('adminList').innerHTML=html;}
+function formatBalance(n){return Number(n||0).toFixed(2).replace(/\.?0+$/,'');}
+function renderAdmin(){if(!hasData){document.getElementById('adminList').innerHTML='فاضي';return;}var q=(document.getElementById('adminSearch').value||'').toLowerCase();var filtered=[];for(var i=0;i<employees.length;i++){var e=employees[i];if(!q||String(e.code).indexOf(q)>=0||e.name.toLowerCase().indexOf(q)>=0){filtered.push(e);}}var html='<table style="width:100%;background:#0f172a"><tr><th>كود</th><th>اسم</th><th>رصيد</th></tr>';for(var j=0;j<filtered.length&&j<300;j++){var emp=filtered[j];html+='<tr><td>'+emp.code+'</td><td>'+emp.name.slice(0,18)+'</td><td>'+formatBalance(emp.balance)+'</td><td><button type="button" class="btn-orange" style="width:auto;padding:5px 8px" onclick="showEmployeeMovements(\''+String(emp.code)+'\')">مراجعة الحركات</button></td></tr>';}html+='</table><div id="movementManager"></div>';document.getElementById('adminList').innerHTML=html;}
 function showEmployeeMovements(code){
  var emp=employees.find(function(e){return String(e.code)===String(code);});
  var box=document.getElementById('movementManager');if(!box||!emp)return;
  var html='<div class="card" style="background:#0f172a;margin-top:10px"><b>مراجعة حركات الموظف '+emp.code+' - '+String(emp.name||'')+'</b>';
  var moves=(emp.history||[]).filter(function(m){return Number(m.amount)<0&&(String(m.type||'').indexOf('إجازة')>=0||String(m.reason||'').indexOf('اجازة')>=0||m.from||m.to);});
  if(!moves.length){html+='<p>لا توجد إجازات مسجلة قابلة للتعديل.</p>';}
- for(var i=0;i<moves.length;i++){var m=moves[i];html+='<div style="border-top:1px solid #475569;padding:8px 0;margin-top:6px"><div>'+String(m.from||m.date||'')+' إلى '+String(m.to||m.from||m.date||'')+' — '+Math.abs(Number(m.amount))+' يوم</div><div style="font-size:12px;color:#cbd5e1">'+String(m.reason||'')+'</div><button class="btn-orange" style="width:auto" onclick="editLeaveMovement(\''+String(emp.code)+'\','+Number(m.id)+')">تعديل الإجازة</button> <button class="btn-red" style="width:auto" onclick="deleteLeaveMovement(\''+String(emp.code)+'\','+Number(m.id)+')">حذف واسترجاع الأيام</button></div>';}
- html+='<button class="btn-dark" onclick="document.getElementById(\'movementManager\').innerHTML=\'\'">إغلاق</button></div>';box.innerHTML=html;
+ for(var i=0;i<moves.length;i++){var m=moves[i];html+='<div style="border-top:1px solid #475569;padding:8px 0;margin-top:6px"><div>'+String(m.from||m.date||'')+' إلى '+String(m.to||m.from||m.date||'')+' — '+Math.abs(Number(m.amount))+' يوم</div><div style="font-size:12px;color:#cbd5e1">'+String(m.reason||'')+'</div><button type="button" class="btn-orange" style="width:auto" onclick="editLeaveMovement(\''+String(emp.code)+'\','+Number(m.id)+')">تعديل الإجازة</button> <button type="button" class="btn-red" style="width:auto" onclick="deleteLeaveMovement(\''+String(emp.code)+'\','+Number(m.id)+')">حذف واسترجاع الأيام</button></div>';}
+ html+='<button type="button" class="btn-dark" onclick="document.getElementById(\'movementManager\').innerHTML=\'\'">إغلاق</button></div>';box.innerHTML=html;
 }
 function deleteLeaveMovement(code,id){
  var emp=employees.find(function(e){return String(e.code)===String(code);});if(!emp||!emp.history)return;
@@ -177,7 +178,7 @@ function editLeaveMovement(code,id){
  var emp=employees.find(function(e){return String(e.code)===String(code);});if(!emp||!emp.history)return;
  var m=emp.history.find(function(x){return Number(x.id)===Number(id);});if(!m)return;
  var days=prompt('اكتب عدد الأيام الصحيح (يسمح بنصف يوم):',String(Math.abs(Number(m.amount))));
- if(days===null)return;days=Number(days);if(!isFinite(days)||days<=0||Math.abs(days*2-Math.round(days*2))>0.000001){alert('عدد الأيام يجب أن يكون أكبر من صفر وبمضاعفات نصف يوم');return;}
+ if(days===null)return;days=Number(days);if(!isFinite(days)||days<=0||Math.abs(days*4-Math.round(days*4))>0.000001){alert('عدد الأيام يجب أن يكون أكبر من صفر وبمضاعفات ربع يوم (0.25)');return;}
  var from=prompt('تاريخ بداية الإجازة YYYY-MM-DD:',String(m.from||m.date||''));if(from===null)return;
  var to=prompt('تاريخ نهاية الإجازة YYYY-MM-DD:',String(m.to||m.from||m.date||''));if(to===null)return;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||to<from){alert('راجع التاريخ بصيغة YYYY-MM-DD');return;}
