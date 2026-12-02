@@ -180,7 +180,7 @@ function editLeaveMovement(code,id){
  if(days===null)return;days=Number(days);if(!isFinite(days)||days<=0||Math.abs(days*2-Math.round(days*2))>0.000001){alert('عدد الأيام يجب أن يكون أكبر من صفر وبمضاعفات نصف يوم');return;}
  var from=prompt('تاريخ بداية الإجازة YYYY-MM-DD:',String(m.from||m.date||''));if(from===null)return;
  var to=prompt('تاريخ نهاية الإجازة YYYY-MM-DD:',String(m.to||m.from||m.date||''));if(to===null)return;
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||to<from){alert('راجع التاريخ بصيغة YYYY-MM-DD');return;}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||to<from){alert('راجع التاريخ بصيغة YYYY-MM-DD');return;}
  var oldAmount=Number(m.amount)||0,newAmount=-days;
  emp.balance=(Number(emp.balance)||0)+(newAmount-oldAmount);
  m.amount=newAmount;m.date=from;m.from=from;m.to=to;m.reason='اجازة من '+from+' إلى '+to+' - '+days+' يوم';m.type='إجازة مستخدمة';m.balanceAfter=emp.balance;
