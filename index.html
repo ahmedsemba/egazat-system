@@ -54,13 +54,13 @@ button{padding:10px;border-radius:8px;border:none;background:#10b981;color:#fff;
 </div>
 <div class="card" style="background:#0f172a;border:2px solid #10b981">
 <b>➕ 3- تحويل اضافي</b>
-<input id="adjCode" placeholder="كود"><input id="adjAmount" type="number" step="0.5" placeholder="2"><input id="adjReason" placeholder="السبب"><button onclick="editBalance()">✅ زود / نقص</button><div id="adjResult"></div>
+<input id="adjCode" placeholder="كود"><input id="adjAmount" type="number" step="0.25" placeholder="2"><input id="adjReason" placeholder="السبب"><button onclick="editBalance()">✅ زود / نقص</button><div id="adjResult"></div>
 </div>
 <div class="card" style="background:#0f172a;border:2px solid #ef4444">
 <b>➖ 4- خصم اجازة بتواريخ من-إلى</b>
 <input id="leaveCode" placeholder="كود الموظف">
 <div class="row"><label style="flex:1">من: <input id="leaveFrom" type="date" style="width:100%"></label><label style="flex:1">إلى: <input id="leaveTo" type="date" style="width:100%"></label></div>
-<input id="leaveDays" type="number" min="0.5" step="0.5" placeholder="عدد الأيام (مثلاً 0.5 أو 1.5) - هيتحسب من التواريخ"><div style="font-size:12px;color:#fbbf24;margin:4px 0 8px">يمكنك تسجيل نصف يوم أو يوم ونصف أو أي عدد بزيادة نصف يوم.</div>
+<input id="leaveDays" type="number" min="0.25" step="0.25" placeholder="عدد الأيام (مثلاً 0.25 أو 0.5 أو 1.25)"><div style="font-size:12px;color:#fbbf24;margin:4px 0 8px">يمكنك تسجيل ربع يوم أو نصف يوم أو ثلاثة أرباع اليوم أو أي مضاعفات 0.25.</div>
 <button class="btn-red" onclick="addLeave()">خصم الاجازة من-إلى</button>
 <div id="leaveResult"></div>
 </div>
@@ -177,7 +177,7 @@ function deleteLeaveMovement(code,id){
 function editLeaveMovement(code,id){
  var emp=employees.find(function(e){return String(e.code)===String(code);});if(!emp||!emp.history)return;
  var m=emp.history.find(function(x){return Number(x.id)===Number(id);});if(!m)return;
- var days=prompt('اكتب عدد الأيام الصحيح (يسمح بنصف يوم):',String(Math.abs(Number(m.amount))));
+ var days=prompt('اكتب عدد الأيام الصحيح (يسمح بربع يوم 0.25):',String(Math.abs(Number(m.amount))));
  if(days===null)return;days=Number(days);if(!isFinite(days)||days<=0||Math.abs(days*4-Math.round(days*4))>0.000001){alert('عدد الأيام يجب أن يكون أكبر من صفر وبمضاعفات ربع يوم (0.25)');return;}
  var from=prompt('تاريخ بداية الإجازة YYYY-MM-DD:',String(m.from||m.date||''));if(from===null)return;
  var to=prompt('تاريخ نهاية الإجازة YYYY-MM-DD:',String(m.to||m.from||m.date||''));if(to===null)return;
