@@ -5,32 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10243a">
 <title>نظام مكافآت حلقات التحفيظ</title>
-<style>
-:root{--navy:#10243a;--navy2:#183650;--gold:#d6ad62;--cream:#f5f2eb;--muted:#6d7b88;--line:#e4e8ec}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:#172b3c;font-family:Tahoma,Arial,sans-serif}
-header{background:linear-gradient(130deg,var(--navy),#1b4560);color:white;padding:28px 18px 34px;text-align:center}
-.brand{font-size:13px;color:#d9c18e;letter-spacing:.3px}.logo{font-size:30px;margin:10px 0}.sub{color:#d7e1e9;font-size:14px;line-height:1.8}
-main{max-width:960px;margin:-16px auto 40px;padding:0 16px}
-.intro{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center;box-shadow:0 8px 24px #18365012}
-h1{font-size:22px;margin:0 0 8px}p{line-height:1.8;margin:8px 0;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
-.org{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 24px #1836500c}
-.org .mark{font-size:32px}.org h2{font-size:19px;margin:12px 0 6px;color:var(--navy)}
-.org button{width:100%;border:0;border-radius:11px;padding:13px;background:var(--navy);color:white;font-size:15px;font-weight:bold;margin-top:12px}
-.status{margin-top:18px;background:#fff8e8;border:1px solid #ead8ad;color:#72551c;border-radius:14px;padding:14px;text-align:center;font-size:13px;line-height:1.8}
-footer{text-align:center;color:#82909b;font-size:12px;padding:20px}
-@media(max-width:620px){.grid{grid-template-columns:1fr}header{padding-top:22px}.logo{font-size:25px}}
-</style>
+<link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<header><div class="brand">منظومة متابعة ومكافآت حلقات التحفيظ</div><div class="logo">🌙 نور القرآن</div><div class="sub">متابعة الطلبة والمحفظات والتقارير الشهرية والسنوية<br>في مكان واحد وبصلاحيات منفصلة لكل جمعية</div></header>
-<main>
-<section class="intro"><h1>مرحباً بكم</h1><p>اختر الجمعية للدخول إلى نظامها. لكل جمعية مسؤولة خاصة، مع صلاحية إدارة رئيسية لمتابعة الجمعيتين.</p></section>
-<section class="grid">
-<article class="org"><div class="mark">📖</div><h2>مؤسسة أهل البروي</h2><p>متابعة الطلبة والمحفظات والمكافآت والتقارير.</p><button type="button" disabled style="opacity:.65;cursor:not-allowed">سيتم تفعيل الدخول بعد إعداد الحسابات</button></article>
-<article class="org"><div class="mark">🤲</div><h2>جمعية إكرام الوالدين</h2><p>متابعة مستقلة للطلبة والمحفظات والمكافآت.</p><button type="button" disabled style="opacity:.65;cursor:not-allowed">سيتم تفعيل الدخول بعد إعداد الحسابات</button></article>
-</section>
-<div class="status">المنصة الجديدة قيد الإعداد. لم يتم تفعيل تسجيل الدخول أو حفظ البيانات بعد؛ سيتم ذلك بعد ربط قاعدة بيانات آمنة وإعداد حسابات المسؤولات والأدمن.</div>
-</main>
-<footer>نظام مكافآت حلقات التحفيظ · واجهة متوافقة مع الهاتف</footer>
-</body></html>
+<div id="app"><main class="panel">جارٍ تحميل النظام…</main></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
