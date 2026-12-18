@@ -46,7 +46,7 @@ async function login(){
   let cred;
   try { cred=await signInWithEmailAndPassword(auth,supervisorEmail,password); }
   catch (supervisorError) {
-    cred=await signInWithEmailAndPassword(auth,"admin@tahfez-rewards.firebaseapp.com",password);
+    cred=await signInWithEmailAndPassword(auth,"ahmedelsayedhr83@gmail.com",password);
   }
   const profileSnap=await getDoc(doc(db,"users",cred.user.uid));
   if(!profileSnap.exists()){await signOut(auth);show("الحساب لم يتم تجهيزه بعد.",true);return;}
