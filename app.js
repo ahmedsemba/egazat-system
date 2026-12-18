@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = (s) => document.querySelector(s);
@@ -41,8 +41,10 @@ async function login(){
  if(!email||!password){show("اكتب البريد الإلكتروني وكلمة المرور.",true);return;}
  try {
   const cred=await signInWithEmailAndPassword(auth,email,password);
-  const token=await cred.user.getIdTokenResult(true);
-  const role=token.claims.role, orgIds=token.claims.orgIds||[];
+  const profileSnap=await getDoc(doc(db,"users",cred.user.uid));
+  if(!profileSnap.exists()){await signOut(auth);show("الحساب غير مفعّل بعد. يجب على الأدمن إعداد صلاحياته أولاً.",true);return;}
+  const profile=profileSnap.data();
+  const role=profile.role, orgIds=profile.orgIds||[];
   if(role!=="admin" && !(role==="supervisor" && orgIds.includes(org))){await signOut(auth);show("هذا الحساب غير مصرح له بدخول الجمعية المختارة.",true);return;}
   currentUser=cred.user;activeOrg=org;$("#login").hidden=true;$("#workspace").hidden=false;
   $("#org-title").textContent=orgs[org];$("#user-area").innerHTML='<button id="logout" class="light">تسجيل الخروج</button>';
