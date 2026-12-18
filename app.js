@@ -39,11 +39,15 @@ async function login(){
  const password=$("#password").value, org=$("#org").value;
  if(!password){show("اكتب الباسورد للدخول.",true);return;}
  // The email is internal to Firebase Authentication; the user enters a password only.
- const internalEmail = org === "ahl"
+ const supervisorEmail = org === "ahl"
    ? "ahl-supervisor@tahfez-rewards.firebaseapp.com"
    : "ekram-supervisor@tahfez-rewards.firebaseapp.com";
  try {
-  const cred=await signInWithEmailAndPassword(auth,internalEmail,password);
+  let cred;
+  try { cred=await signInWithEmailAndPassword(auth,supervisorEmail,password); }
+  catch (supervisorError) {
+    cred=await signInWithEmailAndPassword(auth,"admin@tahfez-rewards.firebaseapp.com",password);
+  }
   const profileSnap=await getDoc(doc(db,"users",cred.user.uid));
   if(!profileSnap.exists()){await signOut(auth);show("الحساب لم يتم تجهيزه بعد.",true);return;}
   const profile=profileSnap.data();
