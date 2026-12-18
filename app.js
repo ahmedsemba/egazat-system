@@ -1,5 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -8,7 +9,7 @@ const orgs = {
   ahl: "مؤسسة أهل البروي",
   ekram: "جمعية إكرام الوالدين"
 };
-let auth, db, currentUser, activeOrg = null, activeTab = "students";
+let auth, db, functions, currentUser, activeOrg = null, activeTab = "students";
 let firebaseReady = firebaseConfig.apiKey !== "YOUR_API_KEY" && firebaseConfig.projectId !== "YOUR_PROJECT_ID";
 
 const root = $("#app");
@@ -18,10 +19,9 @@ function shell() {
  root.innerHTML = `
  <header class="top"><div><small>منظومة متابعة ومكافآت حلقات التحفيظ</small><h1>🌙 نور القرآن</h1></div><div id="user-area"></div></header>
  <main>
- <section id="login" class="panel"><h2>تسجيل الدخول</h2><p>اختَر الجمعية ثم أدخل حساب المسؤولة أو الأدمن.</p>
+ <section id="login" class="panel"><h2>تسجيل الدخول</h2><p>اختَر الجمعية وأدخل الكود السري المخصص لك.</p>
  <label>الجمعية<select id="org"><option value="ahl">مؤسسة أهل البروي</option><option value="ekram">جمعية إكرام الوالدين</option></select></label>
- <label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني"></label>
- <label>كلمة المرور<input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور"></label>
+ <label>الكود السري<input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="6" maxlength="12" autocomplete="off" placeholder="من 6 إلى 12 رقمًا"></label>
  <button id="login-btn" class="primary">دخول</button><div id="notice" class="notice"></div>
  </section>
  <section id="workspace" hidden>
@@ -36,20 +36,21 @@ function shell() {
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;renderTab();});
 }
 async function login(){
- if(!firebaseReady){show("لم يتم ربط Firebase بعد. أضف بيانات مشروع Firebase في ملف firebase-config.js ثم انشر التعديلات.",true);return;}
- const email=$("#email").value.trim(), password=$("#password").value, org=$("#org").value;
- if(!email||!password){show("اكتب البريد الإلكتروني وكلمة المرور.",true);return;}
+ if(!firebaseReady){show("لم يتم ربط Firebase بعد. راجع إعدادات المشروع.",true);return;}
+ const pin=$("#pin").value.trim(), org=$("#org").value;
+ if(!/^\d{6,12}$/.test(pin)){show("أدخل الكود السري المكوّن من 6 إلى 12 رقمًا.",true);return;}
  try {
-  const cred=await signInWithEmailAndPassword(auth,email,password);
-  const profileSnap=await getDoc(doc(db,"users",cred.user.uid));
-  if(!profileSnap.exists()){await signOut(auth);show("الحساب غير مفعّل بعد. يجب على الأدمن إعداد صلاحياته أولاً.",true);return;}
-  const profile=profileSnap.data();
-  const role=profile.role, orgIds=profile.orgIds||[];
-  if(role!=="admin" && !(role==="supervisor" && orgIds.includes(org))){await signOut(auth);show("هذا الحساب غير مصرح له بدخول الجمعية المختارة.",true);return;}
-  currentUser=cred.user;activeOrg=org;$("#login").hidden=true;$("#workspace").hidden=false;
-  $("#org-title").textContent=orgs[org];$("#user-area").innerHTML='<button id="logout" class="light">تسجيل الخروج</button>';
-  $("#logout").onclick=()=>signOut(auth);renderTab();
- } catch(e){show("تعذر تسجيل الدخول. راجع البريد وكلمة المرور وإعدادات Firebase. ("+e.code+")",true);}
+  const callLogin=httpsCallable(functions,"loginWithOrganizationPin");
+  const result=await callLogin({pin,orgId:org});
+  await signInWithCustomToken(auth,result.data.token);
+  currentUser=auth.currentUser;activeOrg=org;
+  $("#login").hidden=true;$("#workspace").hidden=false;
+  $("#org-title").textContent=orgs[org];
+  $("#user-area").innerHTML='<button id="logout" class="light">تسجيل الخروج</button>';
+  $("#logout").onclick=()=>signOut(auth);
+  $("#pin").value="";
+  renderTab();
+ } catch(e){show("تعذر الدخول. تأكد من نشر خدمة الدخول وإعداد الكود السري. ("+(e.code||"خطأ")+")",true);}
 }
 function periodFields(){
  const y=Array.from({length:26},(_,i)=>2025+i).map(y=>`<option>${y}</option>`).join("");
@@ -126,7 +127,7 @@ async function runReport(){
 }
 function start(){
  shell();
- if(firebaseReady){const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,u=>{if(!u){currentUser=null;$("#login").hidden=false;$("#workspace").hidden=true;}});}
+ if(firebaseReady){const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);functions=getFunctions(app,"europe-west1");onAuthStateChanged(auth,u=>{if(!u){currentUser=null;$("#login").hidden=false;$("#workspace").hidden=true;}});}
  else show("الواجهة جاهزة، لكن يلزم إنشاء مشروع Firebase وإضافة بياناته لتفعيل الحسابات والحفظ السحابي.");
 }
 start();
