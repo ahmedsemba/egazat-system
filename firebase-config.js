@@ -1,9 +1,10 @@
-// ضع بيانات مشروع Firebase الجديد هنا بعد إنشائه من Firebase Console.
+// إعدادات تطبيق الويب لمشروع Firebase: tahfez-rewards
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCBowKPUTDmlectl61J_tIrP7TYq3vCRsU",
+  authDomain: "tahfez-rewards.firebaseapp.com",
+  projectId: "tahfez-rewards",
+  storageBucket: "tahfez-rewards.firebasestorage.app",
+  messagingSenderId: "786123190757",
+  appId: "1:786123190757:web:2f53d230eff99891423f0c",
+  measurementId: "G-YDKP4TXPJW"
 };
