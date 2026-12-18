@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.role == 'admin'; }
+    function canAccessOrg(orgId) {
+      return signedIn() && (isAdmin() ||
+        (request.auth.token.role == 'supervisor' &&
+         orgId in request.auth.token.orgIds));
+    }
+    match /orgs/{orgId}/{document=**} {
+      allow read, write: if canAccessOrg(orgId);
+    }
+  }
+}
